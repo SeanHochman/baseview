@@ -402,3 +402,6 @@ impl WindowHandle {
 pub fn copy_to_clipboard(_data: &str) {
     unimplemented!()
 }
+
+#[cfg(test)]
+mod tests;
