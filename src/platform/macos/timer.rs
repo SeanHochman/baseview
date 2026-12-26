@@ -3,7 +3,7 @@ use crate::wrappers::appkit::View;
 use block2::RcBlock;
 use objc2::__framework_prelude::Retained;
 use objc2::rc::Weak;
-use objc2_foundation::NSTimer;
+use objc2_foundation::{NSRunLoop, NSRunLoopCommonModes, NSTimer};
 use std::cell::RefCell;
 use std::ptr::NonNull;
 use std::time::Duration;
@@ -66,5 +66,14 @@ fn create_timer(view: Weak<View<BaseviewView>>, duration: Duration) -> Retained<
     });
 
     // SAFETY: block does not need to be sendable
-    unsafe { NSTimer::scheduledTimerWithTimeInterval_repeats_block(interval, true, &block) }
+    let timer = unsafe { NSTimer::timerWithTimeInterval_repeats_block(interval, true, &block) };
+
+    // A scheduled timer only fires in the default run loop mode, so it would stop while the user
+    // resizes the window or has a menu open. The common modes cover those too.
+    // SAFETY: This constant is guaranteed to be initialized
+    let loop_mode = unsafe { NSRunLoopCommonModes };
+    // SAFETY: the timer was made on this thread, whose run loop this is
+    unsafe { NSRunLoop::currentRunLoop().addTimer_forMode(&timer, loop_mode) };
+
+    timer
 }

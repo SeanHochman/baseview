@@ -13,7 +13,9 @@ impl BaseviewWindow {
             warn!("Resize request from Host failed: {}. Reverting to previous size.", &e);
 
             if let Some(handler) = self.handler.get() {
-                if let Err(e) = handler.resized(new_size) {
+                let previous =
+                    WindowSize::from_physical(previous_size, self.shared_state.scale_factor());
+                if let Err(e) = handler.resized(previous) {
                     warn!("Window Handler failed to resize to previous window size: {}", e);
                 }
             };
@@ -118,7 +120,9 @@ impl WmSizing for BaseviewWindow {
         if let Err(e) = self.request_host_resize(new_size) {
             warn!("Resize request from Host failed: {}. Reverting to previous size.", e);
 
-            if let Err(e) = handler.resized(new_size) {
+            let previous_size =
+                WindowSize::from_physical(previous, self.shared_state.scale_factor());
+            if let Err(e) = handler.resized(previous_size) {
                 warn!("Window Handler failed to resize to previous window size: {}", e);
             }
 
